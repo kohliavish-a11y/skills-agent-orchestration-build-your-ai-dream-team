@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f6fb">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <a class="brand" href="./index.html" aria-label="Project Pulse home">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>Project Pulse</span>
+        </a>
+        <span class="header-note"><span class="live-dot" aria-hidden="true"></span>Team overview</span>
+      </header>
+
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">MONA'S TEAM · PROJECT TRACKER</p>
+          <h1 id="page-title">A clear view of what's moving.</h1>
+          <p class="intro-copy">The latest from your projects, the people behind them, and where a little help can make a difference.</p>
+        </div>
+        <div class="intro-aside" aria-label="Dashboard overview">
+          <span class="overview-icon" aria-hidden="true">↗</span>
+          <span>Make progress<br>visible to everyone.</span>
+        </div>
+      </section>
+
+      <section class="projects-section" aria-labelledby="projects-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">PORTFOLIO</p>
+            <h2 id="projects-heading">Your projects</h2>
+          </div>
+          <span class="section-caption">A little momentum goes a long way.</span>
+        </div>
+        <div id="project-list" class="project-list" aria-live="polite" aria-busy="true">
+          <p class="message">Loading your projects…</p>
+        </div>
+      </section>
+
+      <footer class="dashboard-footer">
+        <span class="footer-mark" aria-hidden="true">✳</span>
+        <p>Good work happens when everyone knows what matters.</p>
+      </footer>
+    </main>
+
+    <script>
+      const projectList = document.querySelector("#project-list");
+      const requiredFields = ["name", "owner", "status", "recentActivity", "priority"];
+
+      function stateKey(value) {
+        return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      }
+
+      function initials(name) {
+        return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+      }
+
+      function createProjectCard(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+        card.dataset.status = stateKey(project.status);
+        card.dataset.priority = stateKey(project.priority);
+
+        const top = document.createElement("div");
+        top.className = "card-topline";
+        const status = document.createElement("span");
+        status.className = "status-badge";
+        status.dataset.status = stateKey(project.status);
+        status.textContent = project.status;
+        const priority = document.createElement("span");
+        priority.className = "priority-badge";
+        priority.dataset.priority = stateKey(project.priority);
+        priority.textContent = project.priority + " priority";
+        top.append(status, priority);
+
+        const title = document.createElement("h3");
+        title.className = "project-name";
+        title.textContent = project.name;
+        const summary = document.createElement("p");
+        summary.className = "project-summary";
+        summary.textContent = project.summary || "A shared effort making steady progress.";
+
+        const activity = document.createElement("div");
+        activity.className = "activity";
+        const activityLabel = document.createElement("span");
+        activityLabel.className = "detail-label";
+        activityLabel.textContent = "RECENT ACTIVITY";
+        const activityText = document.createElement("p");
+        activityText.className = "activity-text";
+        activityText.textContent = project.recentActivity;
+        activity.append(activityLabel, activityText);
+
+        const footer = document.createElement("footer");
+        footer.className = "card-footer";
+        const owner = document.createElement("div");
+        owner.className = "owner";
+        const avatar = document.createElement("span");
+        avatar.className = "owner-avatar";
+        avatar.setAttribute("aria-hidden", "true");
+        avatar.textContent = initials(project.owner);
+        const ownerDetails = document.createElement("div");
+        const ownerLabel = document.createElement("span");
+        ownerLabel.className = "detail-label";
+        ownerLabel.textContent = "PROJECT OWNER";
+        const ownerName = document.createElement("span");
+        ownerName.className = "owner-name";
+        ownerName.textContent = project.owner;
+        ownerDetails.append(ownerLabel, ownerName);
+        owner.append(avatar, ownerDetails);
+        const arrow = document.createElement("span");
+        arrow.className = "card-arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "↗";
+        footer.append(owner, arrow);
+
+        card.append(top, title, summary, activity, footer);
+        return card;
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`Project data request failed (${response.status}).`);
+          }
+          const data = await response.json();
+          if (!Array.isArray(data.projects) || data.projects.some((project) =>
+            !project || requiredFields.some((field) => typeof project[field] !== "string" || !project[field].trim())
+          )) {
+            throw new Error("Project data must contain a projects array with complete project records.");
+          }
+
+          projectList.replaceChildren();
+          if (data.projects.length === 0) {
+            const emptyMessage = document.createElement("p");
+            emptyMessage.className = "message";
+            emptyMessage.textContent = "No projects yet. Add a project to project-data.json to get started.";
+            projectList.append(emptyMessage);
+          } else {
+            projectList.append(...data.projects.map(createProjectCard));
+          }
+        } catch (error) {
+          const message = document.createElement("p");
+          message.className = "message error-message";
+          message.setAttribute("role", "alert");
+          message.textContent = `We couldn't load your projects. ${error.message}`;
+          projectList.replaceChildren(message);
+        } finally {
+          projectList.setAttribute("aria-busy", "false");
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "projects": [
+    {
+      "name": "Community Garden",
+      "owner": "Maya Chen",
+      "status": "On track",
+      "recentActivity": "Volunteer sign-ups opened for the spring planting day.",
+      "priority": "High",
+      "summary": "Bringing neighbors together to grow a greener community."
+    },
+    {
+      "name": "Open Data Map",
+      "owner": "Jordan Lee",
+      "status": "In progress",
+      "recentActivity": "The first neighborhood data layers are ready for review.",
+      "priority": "Medium",
+      "summary": "Making local resources easier for everyone to discover."
+    },
+    {
+      "name": "Digital Welcome Kit",
+      "owner": "Sam Rivera",
+      "status": "At risk",
+      "recentActivity": "Content review is waiting on two contributor approvals.",
+      "priority": "High",
+      "summary": "Helping new contributors find their footing from day one."
+    },
+    {
+      "name": "Repair Café Network",
+      "owner": "Avery Patel",
+      "status": "Planning",
+      "recentActivity": "Three local hosts shared dates for their first events.",
+      "priority": "Low",
+      "summary": "Connecting local repair events and the people who make them happen."
+    },
+    {
+      "name": "Neighborhood Stories",
+      "owner": "Riley Morgan",
+      "status": "In progress",
+      "recentActivity": "The first two community interviews are now published.",
+      "priority": "Medium",
+      "summary": "Celebrating the people and places that shape our neighborhoods."
+    },
+    {
+      "name": "Shared Tool Library",
+      "owner": "Casey Brooks",
+      "status": "On track",
+      "recentActivity": "The inventory is up to date and ready for member feedback.",
+      "priority": "Low",
+      "summary": "Making it simple to borrow, lend, and build together."
+    }
+  ]
+}
